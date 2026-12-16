@@ -10,7 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var observation: AnyCancellable?
     func applicationDidFinishLaunching(_ notification: Notification) {
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        item.button?.image = NSImage(systemSymbolName: "bookmark.circle", accessibilityDescription: "Marksman")
+        item.button?.image = MenuGlyph.image(.normal)
         refreshMenu()
         observation = model.objectWillChange.sink { [weak self] _ in
             DispatchQueue.main.async { self?.refreshMenu() }
@@ -50,9 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func refreshMenu() {
         guard item != nil else { return }
         let state = model.health
-        let image = NSImage(systemSymbolName: state.menuSymbol, accessibilityDescription: "Marksman")
-        image?.isTemplate = true
-        item.button?.image = image
+        item.button?.image = state.menuImage
         item.button?.toolTip = "Marksman — \(model.status)"
         let menu = NSMenu()
         menu.autoenablesItems = false

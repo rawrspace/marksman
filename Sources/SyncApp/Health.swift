@@ -35,15 +35,19 @@ enum Health {
         case .notConfigured: return "gearshape.fill"
         }
     }
-    /// Template symbol for the status item; shape (not colour) conveys state in the menu bar.
-    var menuSymbol: String {
+    /// Status item image: the Marksman glyph, or a system symbol where it reads more clearly.
+    var menuImage: NSImage {
+        let symbol: String?
         switch self {
-        case .syncing: return "arrow.triangle.2.circlepath"
-        case .error: return "exclamationmark.triangle"
-        case .needsReview: return "bookmark.circle.fill"
-        case .active: return "bookmark.circle"
-        case .paused, .notConfigured: return "bookmark.slash"
+        case .syncing: symbol = "arrow.triangle.2.circlepath"
+        case .error: symbol = "exclamationmark.triangle"
+        case .needsReview: return MenuGlyph.image(.attention)
+        case .active: return MenuGlyph.image(.normal)
+        case .paused, .notConfigured: return MenuGlyph.image(.dimmed)
         }
+        let image = NSImage(systemSymbolName: symbol!, accessibilityDescription: "Marksman — \(label)")!
+        image.isTemplate = true
+        return image
     }
 }
 

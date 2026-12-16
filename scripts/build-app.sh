@@ -2,13 +2,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-swift build -c release --product SafariLinkwardenSync
+swift build -c release --product Marksman
 bin_path="$(swift build -c release --show-bin-path)"
 # ".noindex" keeps Spotlight from listing this build copy next to the installed app.
 app="dist.noindex/Marksman.app"
-rm -rf dist  # pre-.noindex build folder
+rm -rf dist "$app"  # pre-.noindex build folder; start each bundle clean
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-/usr/bin/install -m 755 "$bin_path/SafariLinkwardenSync" "$app/Contents/MacOS/SafariLinkwardenSync"
+/usr/bin/install -m 755 "$bin_path/Marksman" "$app/Contents/MacOS/Marksman"
 /usr/bin/install -m 644 Packaging/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
 /usr/bin/install -m 644 Packaging/Info.plist "$app/Contents/Info.plist"
 # A stable identity keeps macOS privacy grants (Full Disk Access) across rebuilds;

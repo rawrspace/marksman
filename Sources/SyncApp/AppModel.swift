@@ -28,8 +28,6 @@ struct AppConfiguration: Codable {
 
 enum TokenStore {
     static let service = "Marksman"
-    /// Service name used before the app was renamed; tokens are moved off it on first read.
-    static let legacyService = "local.SafariLinkwardenSync"
     static func query(_ server: String, service: String = service) -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,
          kSecAttrService as String: service,
@@ -46,13 +44,6 @@ enum TokenStore {
     }
     static func read(server: String) throws -> String {
         if let token = lookup(server, service: service) { return token }
-        if let token = lookup(server, service: legacyService) {
-            // Migrate; drop the old item only once the new one is safely stored.
-            if (try? save(token, server: server)) != nil {
-                SecItemDelete(query(server, service: legacyService) as CFDictionary)
-            }
-            return token
-        }
         throw SyncFailure("No readable access token is saved for this server. Enter one and choose Connect & Refresh Folders.")
     }
     static func save(_ token: String, server: String) throws {
@@ -130,7 +121,7 @@ final class AppModel: ObservableObject {
                 if previous == false && online { self.runAutomatic() }
             }
         }
-        network.start(queue: DispatchQueue(label: "SafariLinkwardenSync.network"))
+        network.start(queue: DispatchQueue(label: "Marksman.network"))
     }
     private func saveConfiguration() {
         guard configurationReady else { return }
@@ -279,7 +270,7 @@ final class AppModel: ObservableObject {
                     try? SMAppService.mainApp.unregister()
                     do { try SMAppService.mainApp.register() } catch {
                         launchAtLogin = SMAppService.mainApp.status == .enabled
-                        lastError = "Launch at login could not be turned on. Remove any old \"SafariLinkwardenSync\" or \"Marksman\" entry in System Settings > General > Login Items, then try again."
+                        lastError = "Launch at login could not be turned on. Remove any old \"Marksman\" entry in System Settings > General > Login Items, then try again."
                         return
                     }
                 }

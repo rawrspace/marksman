@@ -4,8 +4,8 @@
 <dict>
     <key>CFBundleDevelopmentRegion</key><string>en</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
-    <key>CFBundleExecutable</key><string>SafariLinkwardenSync</string>
-    <key>CFBundleIdentifier</key><string>local.SafariLinkwardenSync</string>
+    <key>CFBundleExecutable</key><string>Marksman</string>
+    <key>CFBundleIdentifier</key><string>io.github.rawrspace.Marksman</string>
     <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
     <key>CFBundleName</key><string>Marksman</string>
     <key>CFBundleDisplayName</key><string>Marksman</string>

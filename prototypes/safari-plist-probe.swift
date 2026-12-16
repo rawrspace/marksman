@@ -10,13 +10,13 @@ let files = FileManager.default
 let source = files.homeDirectoryForCurrentUser
     .appendingPathComponent("Library/Safari/Bookmarks.plist")
 let backupDirectory = files.homeDirectoryForCurrentUser
-    .appendingPathComponent("Library/Application Support/SafariLinkwardenSync-PROTOTYPE/backups")
+    .appendingPathComponent("Library/Application Support/Marksman/prototype-backups")
 let folderID = "C07B6D7E-F0A8-42D0-951E-761485FFCA35"
 let nestedID = "9D68E896-BCB6-4939-B6EF-FB8ED2381D21"
 let bookmarkID = "97650AB1-1D4B-49CB-893B-1EF275D9D040"
 let probeIDs = Set([folderID, nestedID, bookmarkID])
 let folderTitle = "Linkwarden Sync PROTOTYPE"
-let bookmarkURL = "https://example.com/?safari-linkwarden-sync-prototype"
+let bookmarkURL = "https://example.com/?marksman-prototype"
 let returnMarker = "Sync probe - iCloud return"
 
 struct Refusal: Error, CustomStringConvertible {

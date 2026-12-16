@@ -6,7 +6,7 @@ public actor StateStore {
     public init(directory: URL) { self.directory = directory }
     public static var defaultDirectory: URL {
         FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Application Support/SafariLinkwardenSync", isDirectory: true)
+            .appendingPathComponent("Library/Application Support/Marksman", isDirectory: true)
     }
     public static func key(server: String, account: String, safari: String, linkwarden: String) -> String {
         digest(Data([server, account, safari, linkwarden].joined(separator: "\n").utf8))

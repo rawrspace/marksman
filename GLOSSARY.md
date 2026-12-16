@@ -1,4 +1,4 @@
-# Safari-Linkwarden Bookmark Sync
+# Marksman glossary
 
 A personal bookmark library shared between Safari and Linkwarden.
 

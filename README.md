@@ -201,7 +201,7 @@ links yet. The details are shown at the top of Settings.
 <summary><b>Where is my data stored?</b></summary>
 
 Settings, sync history and Safari backups are in
-`~/Library/Application Support/SafariLinkwardenSync/`. Your access token is in your
+`~/Library/Application Support/Marksman/`. Your access token is in your
 login Keychain under **Marksman**. Marksman only talks to the Linkwarden server you
 enter.
 
@@ -212,7 +212,7 @@ enter.
 
 1. Turn off **Launch at login** in Settings, then quit Marksman from its menu.
 2. Delete **Marksman** from Applications.
-3. Optionally, delete `~/Library/Application Support/SafariLinkwardenSync/` (settings,
+3. Optionally, delete `~/Library/Application Support/Marksman/` (settings,
    history and backups) and the **Marksman** item in Keychain Access, and remove
    Marksman from **Full Disk Access**.
 

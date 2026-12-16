@@ -2,9 +2,9 @@
 import PackageDescription
 
 let package = Package(
-    name: "SafariLinkwardenSync",
+    name: "Marksman",
     platforms: [.macOS(.v13)],
-    products: [.executable(name: "SafariLinkwardenSync", targets: ["SyncApp"])],
+    products: [.executable(name: "Marksman", targets: ["SyncApp"])],
     targets: [
         .target(name: "SyncCore"),
         .executableTarget(name: "SyncApp", dependencies: ["SyncCore"]),

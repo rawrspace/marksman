@@ -184,7 +184,7 @@ public actor SafariBookmarks: BookmarkAdapter {
         let backup = backups.appendingPathComponent("Bookmarks-\(UUID().uuidString).plist")
         try original.write(to: backup, options: .withoutOverwriting)
         try fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: backup.path)
-        let candidate = file.deletingLastPathComponent().appendingPathComponent(".safari-linkwarden-\(UUID().uuidString).plist")
+        let candidate = file.deletingLastPathComponent().appendingPathComponent(".marksman-\(UUID().uuidString).plist")
         defer { try? fm.removeItem(at: candidate) }
         try replacement.write(to: candidate, options: .withoutOverwriting)
         try fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: candidate.path)

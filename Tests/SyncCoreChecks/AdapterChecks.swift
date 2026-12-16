@@ -23,7 +23,7 @@ final class HTTPFixture: URLProtocol, @unchecked Sendable {
 final class AdapterChecks {
     typealias Node = [String: Any]
     func directory() throws -> URL {
-        let value = FileManager.default.temporaryDirectory.appendingPathComponent("SafariLinkwardenSync-CHECK-\(UUID().uuidString)")
+        let value = FileManager.default.temporaryDirectory.appendingPathComponent("Marksman-CHECK-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: value, withIntermediateDirectories: false)
         return value
     }

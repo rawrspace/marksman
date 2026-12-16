@@ -1,4 +1,4 @@
-# Personal Safari-Linkwarden Sync
+# Marksman design
 
 ## Goal and scope
 
@@ -195,7 +195,7 @@ Inbound propagation (iPhone → Mac → Linkwarden) has not been specifically
 checked yet.
 
 Private pre-write backups remain under
-`~/Library/Application Support/SafariLinkwardenSync-PROTOTYPE/backups/`.
+`~/Library/Application Support/Marksman/prototype-backups/`.
 No actual bookmark contents or backup files are stored in the repository.
 
 **Verdict:** native, background plist modification is locally feasible on the

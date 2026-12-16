@@ -85,7 +85,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             value.contentView = NSHostingView(rootView: SettingsView(model: model))
             value.minSize = NSSize(width: 640, height: 640)
             value.isReleasedWhenClosed = false
-            value.setFrameAutosaveName("SafariLinkwardenSync.Settings")
+            value.setFrameAutosaveName("Marksman.Settings")
             value.center()
             window = value
         }

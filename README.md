@@ -17,7 +17,7 @@ make test
 make app
 ```
 
-The locally signed app is `dist/Marksman.app`. Move it to
+The locally signed app is `dist.noindex/Marksman.app`. Move it to
 `~/Applications` or `/Applications` before enabling launch at login or granting
 privacy permissions, then open it yourself. Its bookmark-circle icon is in the
 menu bar; Settings appears on first launch.

@@ -27,21 +27,33 @@ struct AppConfiguration: Codable {
 }
 
 enum TokenStore {
-    static func query(_ server: String) -> [String: Any] {
+    static let service = "Marksman"
+    /// Service name used before the app was renamed; tokens are moved off it on first read.
+    static let legacyService = "local.SafariLinkwardenSync"
+    static func query(_ server: String, service: String = service) -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,
-         kSecAttrService as String: "local.SafariLinkwardenSync",
+         kSecAttrService as String: service,
          kSecAttrAccount as String: server]
     }
-    static func read(server: String) throws -> String {
-        var request = query(server)
+    private static func lookup(_ server: String, service: String) -> String? {
+        var request = query(server, service: service)
         request[kSecReturnData as String] = true
         request[kSecMatchLimit as String] = kSecMatchLimitOne
         var value: CFTypeRef?
-        let status = SecItemCopyMatching(request as CFDictionary, &value)
-        guard status == errSecSuccess, let data = value as? Data, let token = String(data: data, encoding: .utf8) else {
-            throw SyncFailure("No readable access token is saved for this server. Enter one and choose Connect & Refresh Folders.")
+        guard SecItemCopyMatching(request as CFDictionary, &value) == errSecSuccess,
+              let data = value as? Data else { return nil }
+        return String(data: data, encoding: .utf8)
+    }
+    static func read(server: String) throws -> String {
+        if let token = lookup(server, service: service) { return token }
+        if let token = lookup(server, service: legacyService) {
+            // Migrate; drop the old item only once the new one is safely stored.
+            if (try? save(token, server: server)) != nil {
+                SecItemDelete(query(server, service: legacyService) as CFDictionary)
+            }
+            return token
         }
-        return token
+        throw SyncFailure("No readable access token is saved for this server. Enter one and choose Connect & Refresh Folders.")
     }
     static func save(_ token: String, server: String) throws {
         let data = Data(token.utf8)
@@ -49,6 +61,7 @@ enum TokenStore {
         if status == errSecItemNotFound {
             var item = query(server)
             item[kSecValueData as String] = data
+            item[kSecAttrLabel as String] = "Marksman – Linkwarden token"
             item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
             guard SecItemAdd(item as CFDictionary, nil) == errSecSuccess else { throw SyncFailure("The token could not be saved in Keychain.") }
         } else if status != errSecSuccess { throw SyncFailure("The Keychain token could not be updated.") }

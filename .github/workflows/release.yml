@@ -28,10 +28,15 @@ jobs:
         run: |
           version=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Packaging/Info.plist)
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          if gh release view "v$version" >/dev/null 2>&1; then
+          draft=$(gh release view "v$version" --json isDraft -q .isDraft 2>/dev/null || echo missing)
+          if [ "$draft" = "false" ]; then
             echo "v$version is already released; bump CFBundleShortVersionString to publish a new one."
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
+            if [ "$draft" = "true" ]; then
+              echo "Removing unpublished draft v$version left by an earlier run."
+              gh release delete "v$version" --yes
+            fi
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
 
@@ -95,8 +100,20 @@ jobs:
           SHA-256 of \`$ZIP\`: \`$SHA256\`
 
           EOF
+          # Create the tag first so publishing can't leave a tagless draft behind.
+          existing=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$VERSION" -q .object.sha 2>/dev/null || true)
+          if [ -z "$existing" ]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$GITHUB_SHA" >/dev/null
+          elif [ "$existing" != "$GITHUB_SHA" ]; then
+            echo "::error::Tag v$VERSION already points at $existing, not $GITHUB_SHA. Bump the version."
+            exit 1
+          fi
           gh release create "v$VERSION" "$ZIP" \
             --title "Marksman $VERSION" \
             --notes-file notes.md \
             --generate-notes \
-            --target "$GITHUB_SHA"
+            --verify-tag
+          if [ "$(gh release view "v$VERSION" --json isDraft -q .isDraft)" != "false" ]; then
+            echo "::error::Release v$VERSION was created but is still a draft."
+            exit 1
+          fi

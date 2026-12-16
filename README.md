@@ -13,6 +13,7 @@
   <img src="https://img.shields.io/badge/macOS-13%2B-1f7ae0?logo=apple&logoColor=white" alt="macOS 13 or later">
   <img src="https://img.shields.io/badge/Apple%20silicon-native-555" alt="Apple silicon native">
   <a href="https://github.com/rawrspace/marksman/releases"><img src="https://img.shields.io/github/downloads/rawrspace/marksman/total?color=555" alt="Downloads"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-555" alt="MIT license"></a>
 </p>
 
 <p align="center">
@@ -287,6 +288,10 @@ the app, and publishes `Marksman.zip` as a GitHub release. To ship, bump the ver
 and push.
 
 </details>
+
+## License
+
+Marksman is released under the [MIT License](LICENSE).
 
 ---
 

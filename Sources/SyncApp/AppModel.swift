@@ -270,8 +270,18 @@ final class AppModel: ObservableObject {
     }
     func setLaunchAtLogin(_ enabled: Bool) {
         do {
-            if enabled { try SMAppService.mainApp.register() }
-            else { try SMAppService.mainApp.unregister() }
+            if enabled {
+                do { try SMAppService.mainApp.register() } catch {
+                    // A registration left from an older install path (the app was renamed/moved)
+                    // makes register() fail; clear it and retry once.
+                    try? SMAppService.mainApp.unregister()
+                    do { try SMAppService.mainApp.register() } catch {
+                        launchAtLogin = SMAppService.mainApp.status == .enabled
+                        lastError = "Launch at login could not be turned on. Remove any old \"SafariLinkwardenSync\" or \"Marksman\" entry in System Settings > General > Login Items, then try again."
+                        return
+                    }
+                }
+            } else { try SMAppService.mainApp.unregister() }
             launchAtLogin = SMAppService.mainApp.status == .enabled
             if SMAppService.mainApp.status == .requiresApproval {
                 lastError = "Approve this app in System Settings > General > Login Items."

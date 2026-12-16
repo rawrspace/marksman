@@ -104,8 +104,9 @@ final class AppModel: ObservableObject {
     private var configurationReady = false
     private var canPersist = true
 
-    init() {
-        directory = StateStore.defaultDirectory
+    /// `automatic: false` skips the timer, wake and network triggers (used for demo screenshots).
+    init(directory: URL = StateStore.defaultDirectory, automatic: Bool = true) {
+        self.directory = directory
         state = StateStore(directory: directory)
         let url = directory.appendingPathComponent("settings.json")
         configuration = (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode(AppConfiguration.self, from: $0) } ?? AppConfiguration()
@@ -113,6 +114,7 @@ final class AppModel: ObservableObject {
         if configuration.enabled && configuration.approvedKey == configuration.pairKey {
             status = "Ready - automatic sync enabled."
         } else { configuration.enabled = false }
+        guard automatic else { return }
         timer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.scheduledRun() }
         }

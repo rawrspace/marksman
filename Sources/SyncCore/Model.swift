@@ -143,6 +143,13 @@ public struct SyncPlan: Sendable {
     public var largeDeletion: Bool
     public var expectedBaseline: Baseline?
     public var needsApproval: Bool { bootstrap || largeDeletion }
+    public init(key: String, safari: Snapshot, linkwarden: Snapshot, changes: [Change],
+                folderPairs: [IDPair], bookmarkPairs: [IDPair], bootstrap: Bool, largeDeletion: Bool,
+                expectedBaseline: Baseline?) {
+        self.key = key; self.safari = safari; self.linkwarden = linkwarden; self.changes = changes
+        self.folderPairs = folderPairs; self.bookmarkPairs = bookmarkPairs; self.bootstrap = bootstrap
+        self.largeDeletion = largeDeletion; self.expectedBaseline = expectedBaseline
+    }
 }
 
 public struct AppliedIDs: Sendable {

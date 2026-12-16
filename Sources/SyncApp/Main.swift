@@ -102,6 +102,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 enum Main {
     @MainActor static func main() {
         let app = NSApplication.shared
+        let arguments = ProcessInfo.processInfo.arguments
+        if let flag = arguments.firstIndex(of: "--render-screenshots"), flag + 1 < arguments.count {
+            // Before AppDelegate exists, so no real model, status item or sync is created.
+            app.setActivationPolicy(.prohibited)
+            do {
+                try Screenshots.render(to: URL(fileURLWithPath: arguments[flag + 1]))
+                exit(0)
+            } catch {
+                FileHandle.standardError.write(Data("\(error.localizedDescription)\n".utf8))
+                exit(1)
+            }
+        }
         let delegate = AppDelegate()
         app.setActivationPolicy(.accessory)
         app.delegate = delegate

@@ -4,7 +4,8 @@ cd "$(dirname "$0")/.."
 
 swift build -c release --product SafariLinkwardenSync
 bin_path="$(swift build -c release --show-bin-path)"
-app="dist/SafariLinkwardenSync.app"
+app="dist/Marksman.app"
+rm -rf "dist/SafariLinkwardenSync.app" "dist/Safari-Linkwarden Sync.app"  # pre-rename bundles
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 /usr/bin/install -m 755 "$bin_path/SafariLinkwardenSync" "$app/Contents/MacOS/SafariLinkwardenSync"
 /usr/bin/install -m 644 Packaging/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"

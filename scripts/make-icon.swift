@@ -49,12 +49,26 @@ func render(_ size: CGFloat) -> Data {
         image.draw(in: r)
     }
     let centre = CGPoint(x: 512 * s, y: 512 * s)
-    // Sync ring behind, bookmark in front.
-    symbol("arrow.triangle.2.circlepath", points: 520, weight: .medium, alpha: 0.55, center: centre)
+    // Marksman: target rings with crosshair ticks behind, bookmark in the bullseye.
+    ctx.setStrokeColor(NSColor.white.withAlphaComponent(0.35).cgColor)
+    for (radius, width) in [(300.0, 34.0), (205.0, 30.0)] {
+        ctx.setLineWidth(width * s)
+        ctx.strokeEllipse(in: CGRect(x: centre.x - radius * s, y: centre.y - radius * s,
+                                     width: 2 * radius * s, height: 2 * radius * s))
+    }
+    ctx.setFillColor(NSColor.white.withAlphaComponent(0.18).cgColor)
+    ctx.fillEllipse(in: CGRect(x: centre.x - 150 * s, y: centre.y - 150 * s, width: 300 * s, height: 300 * s))
+    ctx.setStrokeColor(NSColor.white.withAlphaComponent(0.55).cgColor)
+    ctx.setLineWidth(26 * s); ctx.setLineCap(.round)
+    for (dx, dy) in [(0.0, 1.0), (0.0, -1.0), (1.0, 0.0), (-1.0, 0.0)] {
+        ctx.move(to: CGPoint(x: centre.x + dx * 330 * s, y: centre.y + dy * 330 * s))
+        ctx.addLine(to: CGPoint(x: centre.x + dx * 380 * s, y: centre.y + dy * 380 * s))
+    }
+    ctx.strokePath()
     ctx.saveGState()
     ctx.setShadow(offset: CGSize(width: 0, height: -6 * s), blur: 18 * s,
                   color: NSColor.black.withAlphaComponent(0.30).cgColor)
-    symbol("bookmark.fill", points: 300, weight: .regular, alpha: 1, center: centre)
+    symbol("bookmark.fill", points: 250, weight: .regular, alpha: 1, center: centre)
     ctx.restoreGState()
 
     NSGraphicsContext.restoreGraphicsState()

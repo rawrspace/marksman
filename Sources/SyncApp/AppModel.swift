@@ -39,7 +39,7 @@ enum TokenStore {
         var value: CFTypeRef?
         let status = SecItemCopyMatching(request as CFDictionary, &value)
         guard status == errSecSuccess, let data = value as? Data, let token = String(data: data, encoding: .utf8) else {
-            throw SyncFailure("No readable access token is saved for this server. Enter one and choose Connect / Refresh.")
+            throw SyncFailure("No readable access token is saved for this server. Enter one and choose Connect & Refresh Folders.")
         }
         return token
     }
@@ -171,7 +171,7 @@ final class AppModel: ObservableObject {
         saveConfiguration()
         guard canPersist else { throw SyncFailure("Settings are not writable. No bookmark changes were made.") }
         guard tokenDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            throw SyncFailure("Choose Connect / Refresh to save and verify the edited token before generating a preview.")
+            throw SyncFailure("Choose Connect & Refresh Folders to save and verify the edited token before generating a preview.")
         }
         guard configuration.intervalMinutes >= 1, !configuration.accountID.isEmpty,
               !configuration.safariRoot.isEmpty, !configuration.remoteRoot.isEmpty else {

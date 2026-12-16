@@ -10,7 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var observation: AnyCancellable?
     func applicationDidFinishLaunching(_ notification: Notification) {
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        item.button?.image = NSImage(systemSymbolName: "bookmark.circle", accessibilityDescription: "Safari-Linkwarden Sync")
+        item.button?.image = NSImage(systemSymbolName: "bookmark.circle", accessibilityDescription: "Marksman")
         refreshMenu()
         observation = model.objectWillChange.sink { [weak self] _ in
             DispatchQueue.main.async { self?.refreshMenu() }
@@ -50,10 +50,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func refreshMenu() {
         guard item != nil else { return }
         let state = model.health
-        let image = NSImage(systemSymbolName: state.menuSymbol, accessibilityDescription: "Safari-Linkwarden Sync")
+        let image = NSImage(systemSymbolName: state.menuSymbol, accessibilityDescription: "Marksman")
         image?.isTemplate = true
         item.button?.image = image
-        item.button?.toolTip = "Safari-Linkwarden Sync — \(model.status)"
+        item.button?.toolTip = "Marksman — \(model.status)"
         let menu = NSMenu()
         menu.autoenablesItems = false
         statusHeader(menu)
@@ -72,7 +72,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             action: #selector(togglePause), enabled: ready)
         menu.addItem(.separator())
         add(menu, "Settings…", symbol: "gearshape", action: #selector(openSettings), key: ",")
-        add(menu, "Quit Safari-Linkwarden Sync", symbol: "power", action: #selector(quit), key: "q", enabled: !model.busy)
+        add(menu, "Quit Marksman", symbol: "power", action: #selector(quit), key: "q", enabled: !model.busy)
         item.menu = menu
     }
     @objc private func syncNow() { model.syncNow() }
@@ -83,7 +83,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let value = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 720, height: 820),
                                  styleMask: [.titled, .closable, .miniaturizable, .resizable],
                                  backing: .buffered, defer: false)
-            value.title = "Safari-Linkwarden Sync Settings"
+            value.title = "Marksman Settings"
             value.contentView = NSHostingView(rootView: SettingsView(model: model))
             value.minSize = NSSize(width: 640, height: 640)
             value.isReleasedWhenClosed = false

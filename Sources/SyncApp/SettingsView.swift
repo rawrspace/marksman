@@ -63,7 +63,10 @@ struct SettingsView: View {
             Image(nsImage: NSApp.applicationIconImage)
                 .resizable().frame(width: 56, height: 56)
             VStack(alignment: .leading, spacing: 3) {
-                Text("Safari-Linkwarden Sync").font(.title2.weight(.semibold))
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text("Marksman").font(.title2.weight(.semibold))
+                    Text("Safari ↔ Linkwarden bookmark sync").font(.callout).foregroundStyle(.secondary)
+                }
                 Text(model.status).font(.callout).foregroundStyle(.secondary)
                     .lineLimit(2).textSelection(.enabled)
             }

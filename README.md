@@ -1,4 +1,6 @@
-# Safari-Linkwarden Sync
+# Marksman
+
+Safari ↔ Linkwarden bookmark sync.
 
 A personal macOS menu-bar app that syncs one Safari folder tree with one
 Linkwarden collection tree. It starts disabled and never writes bookmarks
@@ -15,7 +17,7 @@ make test
 make app
 ```
 
-The locally ad-hoc-signed app is `dist/SafariLinkwardenSync.app`. Move it to
+The locally signed app is `dist/Marksman.app`. Move it to
 `~/Applications` or `/Applications` before enabling launch at login or granting
 privacy permissions, then open it yourself. Its bookmark-circle icon is in the
 menu bar; Settings appears on first launch.
@@ -24,7 +26,7 @@ menu bar; Settings appears on first launch.
    **Quit and reopen the app after granting access.** Ad-hoc-signed rebuilds may
    require granting access again.
 2. In Settings, enter your Linkwarden HTTPS server address and access token.
-   Choose **Connect / Refresh folders**. The token is stored only in Keychain.
+   Choose **Connect & Refresh Folders**. The token is stored only in Keychain.
 3. Select a Safari root and writable Linkwarden collection. Descendants and
    empty folders are included. Keep Safari open during writes.
 4. Generate a preview, review the additions/deletions, then approve it to enable

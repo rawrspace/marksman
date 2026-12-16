@@ -2,7 +2,7 @@
 
 ## Goal and scope
 
-A personal macOS menu-bar app periodically merges a selected Safari bookmark
+A personal macOS menu-bar app periodically synchronizes a selected Safari bookmark
 folder with a selected Linkwarden collection. Both locations include their
 descendants and empty folders. Only one root pair is active at a time, and the
 pair is configurable in Settings.
@@ -20,6 +20,10 @@ The app must operate without closing Safari or taking focus.
   Copy the source title when creating a missing bookmark.
 - With a trusted baseline, recognize disappearance of a previously paired item
   as a possible deletion, not a reason to recreate it automatically.
+- If a paired bookmark disappears but exactly one unpaired copy with the same
+  URL remains in the same folder (for example after Linkwarden deduplication),
+  re-pair to that copy instead of deleting. Pause only when no such copy is
+  free to claim.
 - Do not propagate bookmark edits or changes to existing folder names and
   positions. Leave special entries such as Reading List, bookmarklets, and
   local-file bookmarks untouched.
@@ -32,8 +36,11 @@ still pauses syncing rather than deleting the other tree.
 
 Deletion versus an edit, move, or newly added descendant is a conflict, not an
 unambiguous deletion. Do not automatically delete through such conflicts.
-Conflict resolution, move-versus-deletion edge cases, and bulk-deletion approval
-must be reviewed before enabling live deletions.
+Conflicts pause the entire run; resolve them in Safari or Linkwarden and generate
+a fresh preview. Require a new preview approval for every folder deletion, any
+deletion batch exceeding 20% of the affected target tree, or over 1,000 items.
+Count nested folders and bookmarks in cascade deletions. Approval applies to
+that fresh plan only, not future bulk deletions.
 
 ## Persistent sync state
 
@@ -83,15 +90,18 @@ Do not silently select replacement roots.
 
 ## Safari feasibility gate
 
-The full app is conditional on a successful, backed-up experiment with
-disposable bookmarks on this Mac. Community tools edit an undocumented Safari
-plist; their code does not establish that the approach is safe on this system.
+The initial implementation gate was a backed-up experiment with disposable
+bookmarks on this Mac. Local background modification and restart persistence
+passed, as recorded below. The user authorized full-app development assuming
+iCloud propagation works; cross-device propagation remains unverified.
+Community tools edit an undocumented Safari plist; their code does not
+establish that the approach is safe on this system.
 
 Start with read-only checks of local field structure and the build environment,
 without displaying bookmark URLs or titles. Live writes and settings changes
 require separate approval of the concrete test.
 
-The later write experiment must check:
+The integration validation criteria are:
 
 - Preservation of existing data, unknown plist fields, and unrelated folders.
 - Persistence after Safari reload and restart.
@@ -184,9 +194,40 @@ No actual bookmark contents or backup files are stored in the repository.
 
 **Verdict:** native, background plist modification is locally feasible on the
 tested Mac. Cross-device iCloud behavior and true concurrent-writer behavior
-remain open gates; only rejection of an already-stale snapshot was exercised.
+remain unverified; only rejection of an already-stale snapshot was exercised.
 Do not treat this experiment as a guarantee of safe unattended synchronization
 or as authorization to enable live deletion propagation.
+
+## Native app implementation
+
+The implementation is a dependency-free Swift package. `SyncCore` owns the
+baseline-aware planner, durable JSON histories, and Safari/Linkwarden adapters;
+`SyncApp` owns the AppKit menu-bar lifecycle and SwiftUI Settings. The packaged
+app is locally ad-hoc signed and starts disabled.
+
+Each approved run verifies its preview and remembered baseline are still
+current, acquires a cross-process lock, applies Linkwarden then Safari changes,
+and saves history only after fresh reads confirm the outcome. A partial failure
+leaves old history intact; a fresh preview can recognize partial creations
+without copying them again.
+
+Linkwarden pagination must complete and link counts must agree across all
+returned collections, including locations outside the selected tree. This
+prevents an out-of-scope move hidden by search indexing lag from becoming false
+deletion evidence. Incomplete reads pause syncing rather than implying absence.
+
+Safari writes preserve opaque plist fields, back up the current file privately,
+and reject changed source bytes before atomic replacement. The production
+reader also accepts empty Safari folders whose `Children` key is absent,
+while rejecting malformed present values and ambiguous UUIDs.
+
+The behavioral checks cover reconciliation, disposable plist mutations,
+authenticated HTTP fixtures, durable restart, partial-run recovery, and guarded
+deletions. The actual Safari library also passed a read-only parser check with
+no bookmark contents displayed. The release bundle builds and verifies its
+local signature. Native UI/privacy access, a real Linkwarden server, and
+cross-device iCloud behavior still require local end-to-end validation; no real
+credentials were entered or production library writes enabled by this build.
 
 ## References
 

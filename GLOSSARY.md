@@ -17,7 +17,7 @@ Synchronizing additions and recognized deletions of previously shared bookmarks 
 _Avoid_: Additive merge
 
 **Sync scope**:
-The selected Safari folder and Linkwarden collection, including their descendants, whose bookmarks participate in the additive merge. Bookmarks outside this scope are not part of the shared library.
+The selected Safari folder and Linkwarden collection, including their descendants, whose bookmarks participate in synchronization. Bookmarks outside this scope are not part of the shared library.
 _Avoid_: Entire library, all bookmarks
 
 **Sync pair**:
@@ -29,5 +29,9 @@ A Safari folder and Linkwarden collection representing the same logical folder w
 _Avoid_: Name match
 
 **Bookmark match**:
-Bookmarks with exactly the same saved URL within a folder pair, regardless of their titles. Differences in URL scheme, query string, or fragment make bookmarks distinct, as do different folder pairs.
+An initial correspondence between bookmarks with exactly the same saved URL within a folder pair, regardless of their titles. Differences in URL scheme, query string, or fragment make bookmarks distinct, as do different folder pairs.
 _Avoid_: Similar link, canonical URL
+
+**Bookmark pair**:
+A Safari bookmark and Linkwarden link representing the same shared bookmark after a bookmark match or an additive merge. Their association persists even when either bookmark is edited or moved within the sync scope.
+_Avoid_: URL match

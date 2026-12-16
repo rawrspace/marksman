@@ -188,6 +188,12 @@ Therefore neither outbound nor inbound cross-device propagation, including
 cleanup propagation, is verified. A local title change and Sync metadata do
 not establish an end-to-end iCloud round-trip.
 
+**Update 2026-12-15:** with the full app syncing a real folder pair, the user
+confirmed that bookmarks written by Marksman on the Mac appeared in Safari on
+their iPhone, so outbound (Mac → iPhone) iCloud propagation is verified.
+Inbound propagation (iPhone → Mac → Linkwarden) has not been specifically
+checked yet.
+
 Private pre-write backups remain under
 `~/Library/Application Support/SafariLinkwardenSync-PROTOTYPE/backups/`.
 No actual bookmark contents or backup files are stored in the repository.

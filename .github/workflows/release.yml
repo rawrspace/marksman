@@ -19,7 +19,7 @@ jobs:
   release:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Read version
         id: version
@@ -68,7 +68,7 @@ jobs:
         if: steps.version.outputs.exists == 'false'
         id: package
         run: |
-          zip="Marksman-${{ steps.version.outputs.version }}.zip"
+          zip="Marksman.zip"
           ditto -c -k --keepParent "dist.noindex/Marksman.app" "$zip"
           echo "zip=$zip" >> "$GITHUB_OUTPUT"
           echo "sha256=$(shasum -a 256 "$zip" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
@@ -84,12 +84,12 @@ jobs:
           cat > notes.md <<EOF
           ## Install
 
-          1. Download **$ZIP** below, unzip it and move **Marksman.app** to **Applications**.
+          1. Download **Marksman.zip** below, unzip it and move **Marksman.app** to **Applications**.
           2. Open it. Marksman isn't notarized by Apple, so macOS blocks the first launch:
              go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
           3. Add Marksman under **System Settings → Privacy & Security → Full Disk Access**, then quit and reopen it.
 
-          See the [README](https://github.com/${{ github.repository }}#install) for details.
+          See [Installation](https://github.com/${{ github.repository }}#installation) for details.
           Updating: replace the app in Applications. Full Disk Access carries over between releases.
 
           SHA-256 of \`$ZIP\`: \`$SHA256\`

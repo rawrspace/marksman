@@ -39,7 +39,7 @@ struct SettingsView: View {
                 if let preview = model.preview { previewSection(preview) }
                 Section {
                     Callout(symbol: "info.circle", tint: .secondary,
-                            text: "Safari uses an undocumented plist interface. Backups and stale-write checks reduce risk but cannot eliminate concurrent-write races. Cross-device iCloud propagation has not been verified.")
+                            text: "Safari uses an undocumented plist interface. Backups and stale-write checks reduce risk but cannot eliminate concurrent-write races. Safari's iCloud sync carries changes to your other devices.")
                     HStack {
                         Button {
                             NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")!)

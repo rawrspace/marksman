@@ -67,36 +67,77 @@ and **Settings…** (⌘,).
 
 ## Install
 
-Requires macOS 13 or later and Apple's Command Line Tools (`xcode-select --install`).
-No paid developer account, external packages or full Xcode are needed.
+Requires macOS 13 or later.
+
+1. Download the latest `Marksman-<version>.zip` from
+   [Releases](https://github.com/rawrspace/marksman/releases), unzip it and move
+   **Marksman.app** to your **Applications** folder.
+2. Open Marksman. The first launch is blocked; see
+   [Opening an app that isn't notarized](#opening-an-app-that-isnt-notarized) below.
+3. In **System Settings → Privacy & Security → Full Disk Access**, add Marksman, then
+   quit and reopen it. (Safari's bookmarks file is protected.)
+4. Marksman opens Settings on first launch; afterwards it lives in the menu bar.
+   Enter your Linkwarden server and an access token, then choose
+   **Connect & Refresh Folders**.
+5. Pick the Safari folder and Linkwarden collection to pair. Keep Safari open while
+   Marksman writes.
+6. Choose **Generate Preview**, review the list, then **Approve & Enable Sync**.
+
+**Launch at login** is optional and may need approval under **System Settings →
+General → Login Items**.
+
+To update, quit Marksman, replace the app in Applications and reopen it. Releases are
+all signed with the same certificate, so Full Disk Access carries over.
+
+### Opening an app that isn't notarized
+
+Marksman is free and built without a paid Apple Developer account, so it's signed
+with its own certificate but not **notarized** by Apple. The first time you open it,
+macOS says it can't verify that Marksman is free of malware and won't open it.
+To allow it once:
+
+1. Open Marksman and click **Done** on the warning.
+2. Open **System Settings → Privacy & Security** and scroll down to **Security**.
+   You'll see *"Marksman" was blocked to protect your Mac*.
+3. Click **Open Anyway**, confirm with your password or Touch ID, then click
+   **Open Anyway** again in the next dialog.
+
+macOS remembers this, so later launches open normally. On macOS 15 and later,
+Control-clicking the app and choosing **Open** no longer skips this check; use the
+steps above.
+
+If you prefer the terminal, you can remove the "downloaded from the internet" flag
+instead. Only do this for a download you trust:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/Marksman.app
+```
+
+You can check the download against the SHA-256 checksum listed on its release page:
+
+```sh
+shasum -a 256 ~/Downloads/Marksman-*.zip
+```
+
+### Build from source
+
+Needs Apple's Command Line Tools (`xcode-select --install`); no paid developer
+account, external packages or full Xcode.
 
 ```sh
 make test   # run the checks
 make app    # build dist.noindex/Marksman.app
 ```
 
-1. Copy `dist.noindex/Marksman.app` to `/Applications` and open it. Settings appears
-   on first launch; afterwards it's in the menu bar.
-2. In **System Settings → Privacy & Security → Full Disk Access**, add Marksman, then
-   quit and reopen it. (Safari's bookmarks file is protected.)
-3. In Settings, enter your Linkwarden server and an access token, then choose
-   **Connect & Refresh Folders**.
-4. Pick the Safari folder and Linkwarden collection to pair. Keep Safari open while
-   Marksman writes.
-5. Choose **Generate Preview**, review the list, then **Approve & Enable Sync**.
-
-**Launch at login** is optional and may need approval under **System Settings →
-General → Login Items**.
-
-### Keeping permissions across rebuilds
+Copy `dist.noindex/Marksman.app` to `/Applications`, then follow the steps above from
+step 3. A locally built app doesn't need the **Open Anyway** step.
 
 macOS ties Full Disk Access to the app's code signature. `make app` signs with a
-local certificate named **"SafariLinkwardenSync Local"** if it's in your login
-keychain, so the permission survives rebuilds. Without it the build falls back to
-ad-hoc signing and you'll need to re-add Marksman under Full Disk Access after each
-rebuild. Set `SIGN_IDENTITY` to use a different certificate.
-
-After rebuilding, quit and reopen Marksman to run the new version.
+certificate named **"Marksman Signing"** if it's in your login keychain, so the
+permission survives rebuilds. Without it the build falls back to ad-hoc signing, and
+you'll need to re-add Marksman under Full Disk Access after each rebuild. Set
+`SIGN_IDENTITY` to use a different certificate. After rebuilding, quit and reopen
+Marksman to run the new version.
 
 ## How syncing works
 
@@ -139,6 +180,17 @@ Settings, sync history and backups are stored in
 | `make icon` | Redraws `Packaging/AppIcon.icns` from `scripts/make-icon.swift`. |
 | `make screenshots` | Regenerates the images in `docs/images/` from sample data. It never reads your real settings, Keychain or bookmarks. |
 | `swift run SyncCoreChecks --safari-readonly` | Checks that your real Safari bookmarks file parses, read-only; prints only a folder count. |
+
+### Releases
+
+The canonical repository is on a private GitLab, which mirrors every push to
+[GitHub](https://github.com/rawrspace/marksman). On each push to `main`, a GitHub
+Actions workflow (`.github/workflows/release.yml`) checks the version in
+`Packaging/Info.plist` (`CFBundleShortVersionString`). If that version hasn't been
+released yet, it runs the checks, builds and signs the app with the
+"Marksman Signing" certificate (stored as repository secrets), and publishes
+`Marksman-<version>.zip` as a GitHub release. To ship a new release, bump the version
+and push.
 
 The checks use only Swift and Foundation because Command Line Tools don't include
 XCTest. Before pointing Marksman at your real library, try it on a disposable folder

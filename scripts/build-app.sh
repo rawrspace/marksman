@@ -13,7 +13,7 @@ mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 /usr/bin/install -m 644 Packaging/Info.plist "$app/Contents/Info.plist"
 # A stable identity keeps macOS privacy grants (Full Disk Access) across rebuilds;
 # ad-hoc signatures are keyed to the binary hash and lose them every build.
-identity="${SIGN_IDENTITY:-SafariLinkwardenSync Local}"
+identity="${SIGN_IDENTITY:-Marksman Signing}"
 if ! /usr/bin/security find-identity -p codesigning | grep -q "\"$identity\""; then
     printf 'warning: signing identity "%s" not found; using ad-hoc (Full Disk Access must be re-granted)\n' "$identity" >&2
     identity="-"

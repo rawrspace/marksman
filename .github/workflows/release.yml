@@ -1,0 +1,102 @@
+# Builds and publishes a GitHub release whenever main has a version
+# (CFBundleShortVersionString in Packaging/Info.plist) that hasn't been released yet.
+# Pushes come from the GitLab push mirror.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Packaging/Info.plist)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "v$version is already released; bump CFBundleShortVersionString to publish a new one."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run checks
+        if: steps.version.outputs.exists == 'false'
+        run: make test
+
+      - name: Import signing certificate
+        if: steps.version.outputs.exists == 'false'
+        env:
+          SIGNING_CERT_P12: ${{ secrets.SIGNING_CERT_P12 }}
+          SIGNING_CERT_PASSWORD: ${{ secrets.SIGNING_CERT_PASSWORD }}
+        run: |
+          if [ -z "$SIGNING_CERT_P12" ]; then
+            echo "::warning::No signing certificate secret; the release will be ad-hoc signed."
+            exit 0
+          fi
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          keychain_password=$(openssl rand -hex 16)
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          echo "$SIGNING_CERT_P12" | base64 --decode > "$RUNNER_TEMP/signing.p12"
+          security import "$RUNNER_TEMP/signing.p12" -k "$keychain" -P "$SIGNING_CERT_PASSWORD" -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/signing.p12"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_password" "$keychain" >/dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+
+      - name: Build app
+        if: steps.version.outputs.exists == 'false'
+        run: make app
+
+      - name: Package
+        if: steps.version.outputs.exists == 'false'
+        id: package
+        run: |
+          zip="Marksman-${{ steps.version.outputs.version }}.zip"
+          ditto -c -k --keepParent "dist.noindex/Marksman.app" "$zip"
+          echo "zip=$zip" >> "$GITHUB_OUTPUT"
+          echo "sha256=$(shasum -a 256 "$zip" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+
+      - name: Publish release
+        if: steps.version.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          ZIP: ${{ steps.package.outputs.zip }}
+          SHA256: ${{ steps.package.outputs.sha256 }}
+        run: |
+          cat > notes.md <<EOF
+          ## Install
+
+          1. Download **$ZIP** below, unzip it and move **Marksman.app** to **Applications**.
+          2. Open it. Marksman isn't notarized by Apple, so macOS blocks the first launch:
+             go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+          3. Add Marksman under **System Settings → Privacy & Security → Full Disk Access**, then quit and reopen it.
+
+          See the [README](https://github.com/${{ github.repository }}#install) for details.
+          Updating: replace the app in Applications. Full Disk Access carries over between releases.
+
+          SHA-256 of \`$ZIP\`: \`$SHA256\`
+
+          EOF
+          gh release create "v$VERSION" "$ZIP" \
+            --title "Marksman $VERSION" \
+            --notes-file notes.md \
+            --generate-notes \
+            --target "$GITHUB_SHA"

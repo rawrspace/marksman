@@ -1,0 +1,48 @@
+# Tags every push to main that changes the app with the next version (v1.2.3).
+# The push mirror carries the tag to GitHub, where .github/workflows/release.yml
+# builds and publishes the release. Docs-only pushes don't make a release.
+#
+# Version: CFBundleShortVersionString in Packaging/Info.plist is the base. If that
+# version isn't tagged yet it is used as is (edit it to jump to 0.2.0 or 1.0.0);
+# otherwise the patch number after the newest tag in that series is used.
+
+stages: [release]
+
+tag-release:
+  stage: release
+  image:
+    name: alpine/git:latest
+    entrypoint: [""]
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"
+      changes:
+        - Sources/**/*
+        - Packaging/**/*
+        - Package.swift
+        - Makefile
+        - scripts/**/*
+  variables:
+    GIT_DEPTH: 0
+  script:
+    - git fetch --tags --force
+    - |
+      if git tag --points-at "$CI_COMMIT_SHA" | grep -q '^v'; then
+        echo "This commit is already tagged: $(git tag --points-at "$CI_COMMIT_SHA" | tr '\n' ' ')"
+        exit 0
+      fi
+      base=$(grep -A1 '<key>CFBundleShortVersionString</key>' Packaging/Info.plist | sed -n 's:.*<string>\(.*\)</string>.*:\1:p')
+      case "$base" in
+        [0-9]*.[0-9]*.[0-9]*) ;;
+        *) echo "Can't read a x.y.z version from Packaging/Info.plist (got '$base')"; exit 1 ;;
+      esac
+      if git rev-parse -q --verify "refs/tags/v$base" >/dev/null; then
+        series=${base%.*}
+        last=$(git tag -l "v$series.*" | sed "s/^v$series\.//" | grep -E '^[0-9]+$' | sort -n | tail -1)
+        version="$series.$((last + 1))"
+      else
+        version=$base
+      fi
+      echo "Tagging $CI_COMMIT_SHORT_SHA as v$version"
+      git -c user.name="$GITLAB_USER_NAME" -c user.email="$GITLAB_USER_EMAIL" \
+        tag -a "v$version" -m "Marksman $version" "$CI_COMMIT_SHA"
+      git push "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git" "v$version"

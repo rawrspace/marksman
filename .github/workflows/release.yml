@@ -1,6 +1,7 @@
 # Builds and publishes a GitHub release when a version tag (v1.2.3) arrives.
-# Tags are made in GitLab and reach GitHub through the GitLab push mirror. The mirror
-# deletes refs that exist only on GitHub, so this workflow never creates tags itself.
+# GitLab CI (.gitlab-ci.yml) creates the tag on each app change to main, and the
+# push mirror carries it here. The mirror deletes refs that exist only on GitHub, so
+# this workflow never creates tags itself. The tag sets the app's version.
 name: Release
 
 on:
@@ -30,11 +31,13 @@ jobs:
             echo "::error::Run this workflow on a version tag, not $GITHUB_REF_NAME."
             exit 1
           fi
-          version=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Packaging/Info.plist)
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME doesn't match CFBundleShortVersionString $version in Packaging/Info.plist."
+          version=${GITHUB_REF_NAME#v}
+          if ! echo "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::Tag $GITHUB_REF_NAME isn't a vX.Y.Z version."
             exit 1
           fi
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $version" Packaging/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $GITHUB_RUN_NUMBER" Packaging/Info.plist
           echo "version=$version" >> "$GITHUB_OUTPUT"
           draft=$(gh release view "v$version" --json isDraft -q .isDraft 2>/dev/null || echo missing)
           if [ "$draft" = "false" ]; then

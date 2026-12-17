@@ -281,18 +281,17 @@ survives rebuilds; otherwise you'll need to re-add the app after each build. Set
 - `prototypes/`: the original Safari-file feasibility probe.
 - [DESIGN.md](DESIGN.md) and [GLOSSARY.md](GLOSSARY.md): design and vocabulary.
 
-**Releases** are built from version tags. Bump `CFBundleShortVersionString` in
-`Packaging/Info.plist`, commit, then tag and push to GitLab:
+**Releases** are automatic. When a push to `main` on GitLab changes the app
+(`Sources/`, `Packaging/`, `scripts/`, `Package.swift` or `Makefile`), GitLab CI
+(`.gitlab-ci.yml`) tags it with the next patch version. The push mirror carries the tag
+to GitHub, where `.github/workflows/release.yml` runs the checks, builds and signs the
+app with that version, and publishes `Marksman.zip`. Docs-only pushes don't release.
+To jump to a new minor or major version, set `CFBundleShortVersionString` in
+`Packaging/Info.plist` (for example `0.2.0`); the next release uses it, and patch
+numbers continue from there.
 
-```sh
-git tag -a v0.2.0 -m "Marksman 0.2.0"
-git push origin main v0.2.0
-```
-
-The GitLab push mirror carries the tag to GitHub, where
-`.github/workflows/release.yml` runs the checks, builds and signs the app, and
-publishes `Marksman.zip` as a release. Changes to files under `.github/workflows/`
-must be pushed to GitHub directly: GitHub refuses them from the mirror's deploy key.
+Changes to files under `.github/workflows/` must also be pushed to GitHub directly:
+GitHub refuses them from the mirror's deploy key.
 
 </details>
 

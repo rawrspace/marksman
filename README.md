@@ -281,11 +281,18 @@ survives rebuilds; otherwise you'll need to re-add the app after each build. Set
 - `prototypes/`: the original Safari-file feasibility probe.
 - [DESIGN.md](DESIGN.md) and [GLOSSARY.md](GLOSSARY.md): design and vocabulary.
 
-**Releases** are automatic. Every push to `main` runs
-`.github/workflows/release.yml`; if `CFBundleShortVersionString` in
-`Packaging/Info.plist` hasn't been released yet, it runs the checks, builds and signs
-the app, and publishes `Marksman.zip` as a GitHub release. To ship, bump the version
-and push.
+**Releases** are built from version tags. Bump `CFBundleShortVersionString` in
+`Packaging/Info.plist`, commit, then tag and push to GitLab:
+
+```sh
+git tag -a v0.2.0 -m "Marksman 0.2.0"
+git push origin main v0.2.0
+```
+
+The GitLab push mirror carries the tag to GitHub, where
+`.github/workflows/release.yml` runs the checks, builds and signs the app, and
+publishes `Marksman.zip` as a release. Changes to files under `.github/workflows/`
+must be pushed to GitHub directly: GitHub refuses them from the mirror's deploy key.
 
 </details>
 
